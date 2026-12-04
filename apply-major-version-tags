@@ -99,16 +99,22 @@ class PluginCollection
   def build
     projects = JSON.parse(plugin_library_repos)
     puts "==> Found #{projects.size} plugins in the library"
+    puts "==> Selecting plugins pushed since #{Time.now - @@last_updated_range}" unless force_update?
     projects.each do |project|
       unless force_update?
         pushed_date_time = Time.parse(project["pushedAt"])
-        next project if (Time.now - pushed_date_time) > @@last_updated_range
+        if (Time.now - pushed_date_time) > @@last_updated_range
+          puts "... skipping #{project["name"]}, last pushed #{pushed_date_time}"
+          next project
+        end
       end
+      puts "... selected #{project["name"]}, last pushed #{project["pushedAt"]}"
       plugin = Plugin.new(project["name"], project["url"])
       next project if plugin.nil?
       # puts project["name"]
       @plugins.push(plugin)
     end
+    puts "==> Selected #{@plugins.size} of #{projects.size} plugins for tagging"
     @plugins
   end
 
