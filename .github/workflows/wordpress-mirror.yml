@@ -1,7 +1,7 @@
 name: Mirror WordPress plugins to GitHub
 
+# We only want to run this process in-hours on a schedule, because running it manually requires a lot of other manual cleaning up afterwards. So don't do it unless you understand (and will be the one dealing with) the consequences!
 on:
-  workflow_dispatch:
   schedule:
     - cron: 0 7,9,15,16 * * MON-FRI
       timezone: "Europe/London"
